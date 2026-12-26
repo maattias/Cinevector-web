@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SistemaRec - Recomendaciones con Algebra Lineal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+</head>
+<body>
+<div id="root">Cargando la aplicación, la primera vez puede tardar un minuto…</div>
+<script type="module">
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+const rutas = [
+  "app.py",
+  "src/__init__.py", "src/data_loader.py", "src/recommender.py",
+  "src/model/__init__.py", "src/model/similarity.py",
+  "ui/__init__.py", "ui/components.py", "ui/sidebar.py", "ui/styles.py",
+  "ui/tabs/tab_analisis.py", "ui/tabs/tab_matematicas.py",
+  "ui/tabs/tab_recomendaciones.py", "ui/tabs/tab_similitud.py",
+  "data/ml-100k/u.data", "data/ml-100k/u.item", "data/ml-100k/u.user",
+];
+mount({
+  entrypoint: "app.py",
+  requirements: ["pandas", "numpy", "matplotlib"],
+  files: Object.fromEntries(rutas.map((r) => [r, { url: new URL(r, location.href).href }])),
+  streamlitConfig: { "theme.base": "dark" },
+}, document.getElementById("root"));
+</script>
+</body>
+</html>
