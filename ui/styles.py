@@ -72,5 +72,31 @@ footer {
     visibility: hidden;
 }
 
+
+.stApp {
+    background: radial-gradient(900px 500px at 85% -5%, #3b2a6b66, transparent),
+                radial-gradient(700px 500px at 10% 100%, #0f4c7555, transparent), #0F1117;
+}
+h1 {
+    background: linear-gradient(90deg, #6EC6FF, #B794F6, #6EC6FF);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: brillo 8s linear infinite;
+}
+@keyframes brillo { to { background-position: 200% center; } }
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #1C2333, #232B45);
+    border: 1px solid var(--color-borde); border-radius: 14px; padding: 14px;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px); border-color: #7C9CF5; box-shadow: 0 10px 24px #4A90D933;
+}
+[data-testid="stTabs"] [data-baseweb="tab"] { padding: 8px 18px; border-radius: 10px 10px 0 0; transition: background .2s; }
+[data-testid="stTabs"] [data-baseweb="tab"]:hover { background: #4A90D922; }
+[data-testid="stExpander"] { border-radius: 12px; background: #1C233388; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
 </style>
 """

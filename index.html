@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SistemaRec - Recomendaciones con Algebra Lineal</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.11.0/build/stlite.css">
 </head>
 <body>
 <div id="root">Cargando la aplicación, la primera vez puede tardar un minuto…</div>
 <script type="module">
-import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.11.0/build/stlite.js";
 const rutas = [
   "app.py",
   "src/__init__.py", "src/data_loader.py", "src/recommender.py",
@@ -19,12 +19,60 @@ const rutas = [
   "ui/tabs/tab_recomendaciones.py", "ui/tabs/tab_similitud.py",
   "data/ml-100k/u.data", "data/ml-100k/u.item", "data/ml-100k/u.user",
 ];
-mount({
-  entrypoint: "app.py",
-  requirements: ["pandas", "numpy", "matplotlib"],
-  files: Object.fromEntries(rutas.map((r) => [r, { url: new URL(r, location.href).href }])),
-  streamlitConfig: { "theme.base": "dark" },
-}, document.getElementById("root"));
+const root = document.getElementById("root");
+
+async function leer(ruta) {
+  try {
+    const r = await fetch(ruta);
+    if (!r.ok) throw new Error(`código ${r.status}`);
+    return [ruta, new Uint8Array(await r.arrayBuffer())];
+  } catch (e) {
+    throw new Error(`No se pudo leer ${ruta} (${e.message})`);
+  }
+}
+
+if (location.protocol === "file:") {
+  root.textContent = "No abras este archivo con doble clic. Ejecuta: python -m http.server 8000 y entra a http://localhost:8000";
+} else {
+  try {
+    const files = Object.fromEntries(await Promise.all(rutas.map(leer)));
+    mount({
+      entrypoint: "app.py",
+      requirements: ["pandas", "numpy", "matplotlib"],
+      files,
+      streamlitConfig: { "theme.base": "dark" },
+    }, root);
+  } catch (e) {
+    root.textContent = e.message;
+  }
+}
+</script>
+<button id="ayuda-btn" aria-label="Ayuda" title="Ayuda">?</button>
+<dialog id="ayuda">
+  <h2>¿Cómo usar CineVector?</h2>
+  <p>Recomienda películas comparando los gustos de distintos usuarios.</p>
+  <ul>
+    <li><b>Barra lateral:</b> elige el usuario, cuántos similares ver y el tamaño del mapa de calor.</li>
+    <li><b>Análisis:</b> muestra las estadísticas, gráficos y la matriz de datos.</li>
+    <li><b>Matemáticas:</b> edita la matriz de ejemplo y sigue el cálculo paso a paso.</li>
+    <li><b>Similitud:</b> compara usuarios y muestra los más parecidos.</li>
+    <li><b>Recomendaciones:</b> sugiere películas que el usuario aún no ha valorado.</li>
+  </ul>
+  <form method="dialog"><button>Entendido</button></form>
+</dialog>
+<style>
+  #ayuda-btn { position: fixed; right: 22px; bottom: 22px; z-index: 1000000; width: 52px; height: 52px; border: 0; border-radius: 50%; font: bold 26px Arial; color: #fff; cursor: pointer; background: linear-gradient(135deg, #4A90D9, #8B5CF6); box-shadow: 0 6px 20px #8B5CF677; transition: transform .2s; }
+  #ayuda-btn:hover { transform: scale(1.1); }
+  #ayuda { box-sizing: border-box; width: min(520px, 90vw); padding: 26px; color: #F0F4F8; background: #1C2333; border: 1px solid #5B6FB5; border-radius: 18px; font-family: Arial, sans-serif; line-height: 1.5; box-shadow: 0 24px 60px #000a; }
+  #ayuda::backdrop { background: #05070dcc; backdrop-filter: blur(4px); }
+  #ayuda h2 { margin: 0 0 8px; color: #9CCBFF; }
+  #ayuda ul { padding: 0; list-style: none; }
+  #ayuda li { margin: 8px 0; padding: 10px 14px; background: #252E45; border-left: 3px solid #8B5CF6; border-radius: 8px; }
+  #ayuda form { text-align: right; }
+  #ayuda form button { padding: 10px 20px; border: 0; border-radius: 10px; background: #4A90D9; color: #fff; cursor: pointer; }
+</style>
+<script>
+  document.getElementById("ayuda-btn").onclick = () => document.getElementById("ayuda").showModal();
 </script>
 </body>
 </html>
